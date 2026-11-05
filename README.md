@@ -21,15 +21,18 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 
 [축소 인터랙티브 데모 열기](https://comrade920.github.io/ai-sre-platform-showcase/demo/)
 
-데모는 세 가지 익명화된 장애 사례를 제공합니다.
+데모는 실제 프로젝트의 화면 구성을 재현한 익명화된 운영 콘솔입니다.
 
-- `CrashLoopBackOff`: 애플리케이션의 데이터베이스 연결 실패
-- `ServiceMismatch`: Service selector가 Pod label과 불일치
-- `PVCPending`: 존재하지 않는 StorageClass로 PVC 바인딩 실패
+- 멀티클러스터 상태와 자원 사용률 대시보드
+- Kubernetes 상태를 질의하는 AI 장애분석 채팅
+- Warning Event 통합 조회
+- Pod 상세 화면의 도구 호출 AI Agent 분석
 
-각 사례에서 Agent가 호출한 도구, 수집한 근거, 추정 원인과 권장 조치를 확인할 수 있습니다.
+사이드바와 오른쪽 아래 안내 버튼으로 화면을 전환할 수 있습니다. 데모에 표시되는 클러스터, Namespace, Pod, IP와 장애 데이터는 모두 가상 값입니다.
 
-![AI 장애분석 데모](screenshots/incident-analysis.jpg)
+![익명화된 클러스터 대시보드](screenshots/dashboard.jpg)
+
+![Pod AI 에이전트 분석](screenshots/pod-agent-analysis.jpg)
 
 ## 아키텍처
 

@@ -2,102 +2,73 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AI SRE Platform의 익명화된 장애분석 흐름 데모" />
-  <title>AI SRE Platform — Incident Analysis Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="AI SRE Platform 익명화 데모" />
+  <title>AI SRE — Kubernetes Platform Demo</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="AI SRE 홈">
-        <span class="brand-mark">A</span>
-        <span><strong>AI SRE</strong><small>Platform Showcase</small></span>
-      </a>
-
+  <div class="shell">
+    <aside>
+      <div class="logo"><strong>AI SRE</strong><small>Kubernetes Platform</small></div>
       <nav aria-label="주 메뉴">
-        <span class="nav-label">OPERATIONS</span>
-        <a href="#"><span>⌂</span> Dashboard</a>
-        <a href="#"><span>⬡</span> Clusters <b>3</b></a>
-        <a class="active" href="#"><span>◇</span> Incidents <b>3</b></a>
-        <a href="#"><span>⌁</span> Events</a>
-        <span class="nav-label">INTELLIGENCE</span>
-        <a href="#"><span>✦</span> AI Analysis</a>
-        <a href="#"><span>▤</span> Runbooks</a>
+        <button data-view="dashboard" class="active"><span>▦</span>대시보드</button>
+        <button data-view="clusters"><span>♙</span>클러스터 관리</button>
+        <button data-view="chat"><span>▣</span>AI 장애 분석</button>
+        <button data-view="alerts"><span>♧</span>알림 관리</button>
+        <button data-view="events"><span>△</span>이벤트 모니터링</button>
+        <button disabled><span>▧</span>운영 문서</button>
+        <button disabled><span>♙</span>사용자 관리</button>
       </nav>
-
-      <div class="safe-card">
-        <span class="status-dot"></span>
-        <div><strong>Read-only Agent</strong><small>변경은 승인 후 실행됩니다</small></div>
-      </div>
+      <div class="account"><b>demo</b><em>관리자</em><div><button>비밀번호 변경</button><button>↪ 로그아웃</button></div></div>
+      <div class="theme">◔ <span>다크 모드</span></div>
     </aside>
 
     <main>
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">INCIDENT INTELLIGENCE</p>
-          <h1>AI 장애분석</h1>
+      <section id="dashboard" class="view active">
+        <header><div><h1>클러스터 대시보드</h1><p>Kubernetes 클러스터의 상태와 자원 사용률을 실시간으로 확인합니다.</p></div><button class="ghost">↻ 새로고침</button></header>
+        <div class="ok-banner"><b>✓</b><div><strong>모든 클러스터가 정상입니다.</strong><small>현재 확인된 노드 장애는 없습니다.</small></div></div>
+        <div class="card ai-engine"><div class="card-head"><b>AI 분석 엔진</b><button class="ghost">상태 확인</button></div><div class="inline"><i class="green-dot"></i> 정상 <span class="blue-tag">qwen3.5:4b</span><span>응답 시간: 124ms</span><span>확인 시각: 오전 11:31:08</span></div></div>
+        <div class="stat-grid">
+          <article><span>전체 클러스터</span><strong>2</strong></article><article><span>정상 클러스터</span><strong class="green">✓ 2</strong></article><article><span>전체 노드</span><strong>◌ 7</strong></article><article><span>전체 Pod</span><strong>◌ 148</strong></article>
         </div>
-        <div class="top-actions">
-          <span class="cluster-health"><i></i> 3 clusters connected</span>
-          <button class="icon-button" aria-label="알림">●</button>
-          <span class="avatar">OP</span>
+        <div class="chart-grid">
+          <div class="card"><div class="card-head"><b>클러스터 상태 분포</b></div><div class="donut-wrap"><div class="donut"></div><div><i class="green-box"></i> 정상 2</div></div></div>
+          <div class="card"><div class="card-head"><b>클러스터별 리소스 사용률</b></div><div class="bars"><div class="legend"><i class="cpu"></i> CPU <i class="mem"></i> 메모리</div><div class="bar-row"><span>demo-cluster-a</span><div><i style="width:7%"></i></div><div class="orange"><i style="width:29%"></i></div><b>7% / 29%</b></div><div class="bar-row"><span>demo-cluster-b</span><div><i style="width:18%"></i></div><div class="orange"><i style="width:63%"></i></div><b>18% / 63%</b></div></div></div>
         </div>
-      </header>
-
-      <section class="summary-grid" aria-label="요약 지표">
-        <article><span>ACTIVE INCIDENTS</span><strong id="incidentCount">3</strong><small class="bad">1 critical</small></article>
-        <article><span>HEALTHY CLUSTERS</span><strong>2 / 3</strong><small class="good">66.7% healthy</small></article>
-        <article><span>AI ANALYSES</span><strong>24</strong><small>last 24 hours</small></article>
-        <article><span>AVG. ANALYSIS</span><strong>38.4s</strong><small>local 4B model</small></article>
+        <div class="card"><div class="card-head"><b>클러스터 현황</b><span>갱신 중</span></div><table><thead><tr><th>클러스터</th><th>상태</th><th>공급자</th><th>버전</th><th>노드</th><th>Pod</th><th>CPU 사용률</th><th>메모리 사용률</th><th>최근 확인</th></tr></thead><tbody><tr><td class="link">demo-cluster-a</td><td><span class="status">정상</span></td><td>On-Premise</td><td>v1.33.5</td><td>3</td><td>64</td><td><span class="meter"><i style="width:7%"></i></span> 7%</td><td><span class="meter"><i style="width:29%"></i></span> 29%</td><td>오전 11:31:06</td></tr><tr><td class="link">demo-cluster-b</td><td><span class="status">정상</span></td><td>On-Premise</td><td>v1.32.4</td><td>4</td><td>84</td><td><span class="meter"><i style="width:18%"></i></span> 18%</td><td><span class="meter"><i style="width:63%"></i></span> 63%</td><td>오전 11:31:08</td></tr></tbody></table></div>
       </section>
 
-      <section class="workspace">
-        <div class="incident-list-panel">
-          <div class="section-head">
-            <div><p class="eyebrow">ACTIVE QUEUE</p><h2>장애 사례</h2></div>
-            <span class="live-badge"><i></i> LIVE</span>
-          </div>
-          <div id="incidentList" class="incident-list"></div>
-          <div class="privacy-note">실제 운영정보를 포함하지 않은 익명화된 샘플입니다.</div>
-        </div>
-
-        <div class="analysis-panel">
-          <div class="analysis-header">
-            <div>
-              <div class="tags"><span id="severityTag" class="tag critical">CRITICAL</span><span id="clusterTag" class="tag neutral">demo-cluster-a</span></div>
-              <h2 id="analysisTitle">CrashLoopBackOff detected</h2>
-              <p id="analysisTarget" class="mono">sample-app / sample-api-7d8c9f-2k4mz</p>
-            </div>
-            <button class="analyze-button" id="rerunButton"><span>✦</span> 다시 분석</button>
-          </div>
-
-          <div class="analysis-body">
-            <div class="progress-card">
-              <div class="card-title"><span>AGENT TRACE</span><span id="analysisState" class="complete">● ANALYSIS COMPLETE</span></div>
-              <ol id="toolTrace" class="tool-trace"></ol>
-            </div>
-
-            <div class="result-card">
-              <div class="card-title"><span>DIAGNOSIS</span><span id="confidence" class="confidence">92% confidence</span></div>
-              <h3>추정 원인</h3>
-              <p id="cause" class="cause"></p>
-              <h3>확인된 근거</h3>
-              <ul id="evidence" class="evidence"></ul>
-              <h3>권장 조치</h3>
-              <ol id="recommendations" class="recommendations"></ol>
-            </div>
-
-            <div class="action-card">
-              <div><span class="shield">✓</span><div><strong>Human approval required</strong><p id="actionText">AI는 분석만 수행했습니다. Kubernetes 리소스는 변경되지 않았습니다.</p></div></div>
-              <button disabled>조치 제안 없음</button>
-            </div>
-          </div>
+      <section id="chat" class="view">
+        <header><div><h1>AI 장애 분석</h1><p>Kubernetes 상태, 로그 및 이벤트를 바탕으로 장애 원인을 분석합니다.</p></div><div><select><option>demo-cluster-a</option><option>demo-cluster-b</option></select> <button class="ghost">♲ 대화 초기화</button></div></header>
+        <div class="chat-card">
+          <div class="message ai"><b>▣ AI SRE <small>오전 10:01</small></b><p>안녕하세요. Kubernetes 클러스터와 워크로드 상태를 분석해 드립니다. 어떤 문제가 발생했나요?</p></div>
+          <div class="message user"><b>사용자 <small>오전 10:59</small></b><p>현재 문제가 있는 Pod를 찾아줘</p></div>
+          <div class="message ai answer"><b>▣ AI SRE <small>오전 10:59</small></b><div><strong>현황</strong>: demo-cluster-a에서 3개의 Pod가 CrashLoopBackOff 상태입니다.<br><br><strong>근거</strong><ul><li>sample-api Pod의 재시작 횟수가 11회로 증가했습니다.</li><li>이전 로그에서 데이터베이스 연결 실패가 확인됩니다.</li><li>Node CPU·메모리 상태는 정상 범위입니다.</li></ul><strong>추정 원인</strong>: 애플리케이션 설정 또는 DB Service 연결 문제일 가능성이 높습니다.<br><br><strong>확인 방법</strong><ol><li><code>kubectl logs -n sample-app sample-api --previous</code></li><li><code>kubectl get endpoints -n sample-app sample-db</code></li></ol></div></div>
+          <div class="quick"><button>현재 문제가 있는 Pod를 찾아줘</button><button>재시작 횟수가 많은 Pod를 알려줘</button><button>메모리 사용률이 높은 워크로드를 분석해줘</button></div>
+          <div class="prompt"><input placeholder="클러스터나 Pod 장애에 대해 질문해 보세요."/><button>▷ 전송</button></div>
         </div>
       </section>
+
+      <section id="events" class="view">
+        <header><div><h1>이벤트 모니터링</h1><p>클러스터 전체의 Warning 이벤트를 한 곳에서 확인합니다. (전체 12건)</p></div><button class="ghost">↻ 새로고침</button></header>
+        <div class="card event-card"><div class="filters"><select><option>demo-cluster-a</option><option>demo-cluster-b</option></select><select><option>전체 네임스페이스</option></select><input placeholder="이유·메시지·리소스명 검색"/></div><table><thead><tr><th>이유</th><th>Namespace</th><th>대상 리소스</th><th>메시지</th><th>횟수</th><th>발생 시각</th></tr></thead><tbody id="eventRows"></tbody></table></div>
+      </section>
+
+      <section id="pod" class="view">
+        <div class="crumb">클러스터 관리 / demo-cluster-a / sample-app / sample-api-7d8c9f-2k4mz</div>
+        <header><div><h1>‹ &nbsp; sample-api-7d8c9f-2k4mz <span class="status">Running</span></h1><p>sample-app · worker-node-1</p></div><div><button class="ghost">YAML</button> <button class="ghost">↻ 새로고침</button> <button class="primary">▣ AI 장애 분석</button> <button class="danger">↻ 재시작</button></div></header>
+        <div class="pod-stats"><article><span>재시작</span><strong>⚠ 11</strong></article><article><b>CPU 사용률</b><div class="progress"><i style="width:12%"></i></div><small>120m / 1000m</small></article><article><b>메모리 사용률</b><div class="progress"><i style="width:62%"></i></div><small>476MiB / 768MiB</small></article><article><span>컨테이너</span><strong>1</strong></article></div>
+        <div class="card"><div class="card-head"><b>Pod 정보</b></div><div class="pod-info"><span>Namespace: <b>sample-app</b></span><span>Node: <b>worker-node-1</b></span><span>Pod IP: <b>10.20.1.24</b></span><span>시작 시각: 2026. 11. 5. 오전 10:25:47</span></div></div>
+        <div class="card agent-card"><div class="card-head"><b>♙ AI 에이전트 분석</b><span class="purple-tag">실험 기능</span></div><div class="agent-body"><p>AI가 필요한 정보(Pod, Service, ConfigMap, 이벤트 등)를 직접 조회하며 원인을 찾습니다. 조회만 수행해 클러스터를 직접 변경하지 않으며, 재시작이 필요하면 제안하고 사람이 승인한 뒤 실행됩니다.</p><input id="symptom" placeholder="관찰된 증상(선택). 예: 이 Pod로 접속이 되지 않습니다."/><div><button id="runAgent" class="primary">✓ 에이전트로 분석</button> <button class="ghost">⊘ 중단</button></div><div id="agentResult" class="agent-result hidden"><h3>진행 상황 <small>분석 완료</small></h3><div class="steps"><span>✓ get_pod</span><span>✓ search_runbooks</span><span>✓ final_analysis</span></div><h3>분석 결과 <em>92% 신뢰도</em></h3><div class="diagnosis"><b>추정 원인</b><p>이전 컨테이너 로그에서 데이터베이스 연결 거부가 확인됩니다. 애플리케이션이 시작 과정에서 DB에 연결하지 못해 반복 종료되고 있습니다.</p><b>확인된 근거</b><ul><li>CrashLoopBackOff, restartCount 11</li><li>Connection refused: db.sample.internal:5432</li><li>Node 자원 상태 정상</li></ul><b>권장 조치</b><ol><li>DB Service와 Endpoint 상태 확인</li><li>DB 주소와 Secret 참조 검증</li><li>의존성 복구 후 Pod 정상화 관찰</li></ol></div></div></div></div>
+        <div class="card history"><div class="card-head"><b>분석 이력</b><button class="ghost">↻ 새로고침</button></div><table><thead><tr><th>분석 시각</th><th>심각도</th><th>분석 방식</th><th>모델</th><th>요약</th></tr></thead><tbody><tr><td>2026. 11. 5. 오전 11:28</td><td><span class="red-tag">높음</span></td><td>Agent</td><td>qwen3.5:4b</td><td>데이터베이스 연결 실패로 인한 반복 재시작</td></tr></tbody></table></div>
+      </section>
+
+      <section id="clusters" class="view"><header><div><h1>클러스터 관리</h1><p>등록된 Kubernetes 클러스터와 연결 상태를 관리합니다.</p></div></header><div class="empty-card">공개 데모에서는 클러스터 연결 정보를 표시하지 않습니다.</div></section>
+      <section id="alerts" class="view"><header><div><h1>알림 관리</h1><p>탐지된 장애 알림과 AI 분석 결과를 확인합니다.</p></div></header><div class="empty-card">활성 알림 3건 · 확인됨 1건 · 해결됨 18건</div></section>
     </main>
   </div>
+  <button class="demo-note" data-view="pod">익명화 데모 · Pod AI 분석 보기</button>
   <script src="app.js"></script>
 </body>
 </html>
-
