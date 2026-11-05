@@ -1,0 +1,27 @@
+id: service-selector-mismatch
+title: Service selector does not match Pod labels
+symptom: Pod는 Running이지만 Service 주소로 접속할 수 없습니다.
+target:
+  cluster: demo-cluster-b
+  namespace: checkout
+  pod: checkout-api-6f775d-x7p2q
+observations:
+  podLabels:
+    app: checkout-api
+    version: v2
+  service:
+    name: checkout-api
+    selector:
+      app: checkout-api-v1
+    endpoints: []
+expectedAnalysis:
+  identify:
+    - Service endpoint 없음
+  rootCause:
+    - Service selector와 Pod label 불일치
+  usefulTools:
+    - get_pod
+    - find_services_for_pod
+    - list_services
+    - get_service
+

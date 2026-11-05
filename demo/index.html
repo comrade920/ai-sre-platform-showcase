@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI SRE Platform의 익명화된 장애분석 흐름 데모" />
+  <title>AI SRE Platform — Incident Analysis Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="AI SRE 홈">
+        <span class="brand-mark">A</span>
+        <span><strong>AI SRE</strong><small>Platform Showcase</small></span>
+      </a>
+
+      <nav aria-label="주 메뉴">
+        <span class="nav-label">OPERATIONS</span>
+        <a href="#"><span>⌂</span> Dashboard</a>
+        <a href="#"><span>⬡</span> Clusters <b>3</b></a>
+        <a class="active" href="#"><span>◇</span> Incidents <b>3</b></a>
+        <a href="#"><span>⌁</span> Events</a>
+        <span class="nav-label">INTELLIGENCE</span>
+        <a href="#"><span>✦</span> AI Analysis</a>
+        <a href="#"><span>▤</span> Runbooks</a>
+      </nav>
+
+      <div class="safe-card">
+        <span class="status-dot"></span>
+        <div><strong>Read-only Agent</strong><small>변경은 승인 후 실행됩니다</small></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">INCIDENT INTELLIGENCE</p>
+          <h1>AI 장애분석</h1>
+        </div>
+        <div class="top-actions">
+          <span class="cluster-health"><i></i> 3 clusters connected</span>
+          <button class="icon-button" aria-label="알림">●</button>
+          <span class="avatar">OP</span>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="요약 지표">
+        <article><span>ACTIVE INCIDENTS</span><strong id="incidentCount">3</strong><small class="bad">1 critical</small></article>
+        <article><span>HEALTHY CLUSTERS</span><strong>2 / 3</strong><small class="good">66.7% healthy</small></article>
+        <article><span>AI ANALYSES</span><strong>24</strong><small>last 24 hours</small></article>
+        <article><span>AVG. ANALYSIS</span><strong>38.4s</strong><small>local 4B model</small></article>
+      </section>
+
+      <section class="workspace">
+        <div class="incident-list-panel">
+          <div class="section-head">
+            <div><p class="eyebrow">ACTIVE QUEUE</p><h2>장애 사례</h2></div>
+            <span class="live-badge"><i></i> LIVE</span>
+          </div>
+          <div id="incidentList" class="incident-list"></div>
+          <div class="privacy-note">실제 운영정보를 포함하지 않은 익명화된 샘플입니다.</div>
+        </div>
+
+        <div class="analysis-panel">
+          <div class="analysis-header">
+            <div>
+              <div class="tags"><span id="severityTag" class="tag critical">CRITICAL</span><span id="clusterTag" class="tag neutral">demo-cluster-a</span></div>
+              <h2 id="analysisTitle">CrashLoopBackOff detected</h2>
+              <p id="analysisTarget" class="mono">sample-app / sample-api-7d8c9f-2k4mz</p>
+            </div>
+            <button class="analyze-button" id="rerunButton"><span>✦</span> 다시 분석</button>
+          </div>
+
+          <div class="analysis-body">
+            <div class="progress-card">
+              <div class="card-title"><span>AGENT TRACE</span><span id="analysisState" class="complete">● ANALYSIS COMPLETE</span></div>
+              <ol id="toolTrace" class="tool-trace"></ol>
+            </div>
+
+            <div class="result-card">
+              <div class="card-title"><span>DIAGNOSIS</span><span id="confidence" class="confidence">92% confidence</span></div>
+              <h3>추정 원인</h3>
+              <p id="cause" class="cause"></p>
+              <h3>확인된 근거</h3>
+              <ul id="evidence" class="evidence"></ul>
+              <h3>권장 조치</h3>
+              <ol id="recommendations" class="recommendations"></ol>
+            </div>
+
+            <div class="action-card">
+              <div><span class="shield">✓</span><div><strong>Human approval required</strong><p id="actionText">AI는 분석만 수행했습니다. Kubernetes 리소스는 변경되지 않았습니다.</p></div></div>
+              <button disabled>조치 제안 없음</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+

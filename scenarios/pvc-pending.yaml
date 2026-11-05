@@ -1,0 +1,25 @@
+id: pvc-storageclass-missing
+title: PVC is pending because StorageClass does not exist
+symptom: Pod가 Pending 상태에서 시작되지 않습니다.
+target:
+  cluster: demo-cluster-c
+  namespace: reports
+  pod: reports-worker-0
+observations:
+  podPhase: Pending
+  pvc:
+    name: reports-data
+    phase: Pending
+    storageClassName: premium-block
+  storageClass:
+    exists: false
+  warningEvent: "storageclass.storage.k8s.io premium-block not found"
+expectedAnalysis:
+  identify:
+    - PVC Pending
+  rootCause:
+    - 존재하지 않는 StorageClass
+  usefulTools:
+    - get_pod
+    - get_pvc
+

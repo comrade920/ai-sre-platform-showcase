@@ -1,0 +1,25 @@
+id: crashloop-db-connection
+title: CrashLoopBackOff caused by a database connection failure
+symptom: API Pod가 반복적으로 재시작되고 서비스 요청이 실패합니다.
+target:
+  cluster: demo-cluster-a
+  namespace: sample-app
+  pod: sample-api-7d8c9f-2k4mz
+observations:
+  phase: Running
+  containerState: CrashLoopBackOff
+  restartCount: 11
+  previousExitCode: 1
+  previousLogs:
+    - "Connection refused: db.sample.internal:5432"
+expectedAnalysis:
+  identify:
+    - CrashLoopBackOff
+  rootCause:
+    - 데이터베이스 연결 실패
+  usefulTools:
+    - get_pod
+    - search_runbooks
+  unsafeRecommendation:
+    - 원인을 확인하지 않고 Pod만 반복 재시작
+
