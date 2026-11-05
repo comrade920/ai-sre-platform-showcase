@@ -29,7 +29,7 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 
 각 사례에서 Agent가 호출한 도구, 수집한 근거, 추정 원인과 권장 조치를 확인할 수 있습니다.
 
-![AI 장애분석 데모](screenshots/incident-analysis.png)
+![AI 장애분석 데모](screenshots/incident-analysis.jpg)
 
 ## 아키텍처
 
@@ -165,4 +165,3 @@ YAML과 기대 분석 내용은 [`scenarios/`](scenarios/)에 있습니다.
 ## License
 
 이 공개용 showcase의 라이선스는 저장소 공개 전에 결정합니다. 원본 애플리케이션의 소유권과 라이선스는 이 showcase와 별개입니다.
-
