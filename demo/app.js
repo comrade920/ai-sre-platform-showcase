@@ -33,5 +33,11 @@ document.querySelector('#runAgent').addEventListener('click',event=>{
   },750);
 });
 
+const clusterModal=document.querySelector('#clusterModal');
+document.querySelector('#registerCluster').addEventListener('click',()=>clusterModal.classList.remove('hidden'));
+document.querySelector('#closeModal').addEventListener('click',()=>clusterModal.classList.add('hidden'));
+document.querySelector('#cancelModal').addEventListener('click',()=>clusterModal.classList.add('hidden'));
+clusterModal.addEventListener('click',event=>{if(event.target===clusterModal)clusterModal.classList.add('hidden')});
+
 const initial=location.hash.slice(1);
 showView(document.querySelector(`#${initial}`)?initial:'dashboard');

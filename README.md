@@ -32,6 +32,8 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 
 ![익명화된 클러스터 대시보드](screenshots/dashboard.jpg)
 
+![멀티클러스터 관리](screenshots/cluster-management.jpg)
+
 ![Pod AI 에이전트 분석](screenshots/pod-agent-analysis.jpg)
 
 ## 아키텍처
