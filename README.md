@@ -19,7 +19,7 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 
 ## 공개 데모
 
-[축소 인터랙티브 데모 열기](demo/index.html)
+[축소 인터랙티브 데모 열기](https://comrade920.github.io/ai-sre-platform-showcase/demo/)
 
 데모는 세 가지 익명화된 장애 사례를 제공합니다.
 
