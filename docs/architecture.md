@@ -40,8 +40,10 @@ flowchart TB
     REGISTRY --> KB["Kubernetes Cluster B"]
     REGISTRY --> KC["Kubernetes Cluster N"]
     Backend --> DB[("MariaDB")]
-    AGENT --> LLM["Ollama LLM"]
-    RUNBOOK --> EMB["Embedding Model"]
+    AGENT --> GW["LLM Gateway"]
+    GW --> LLM["Ollama (로컬)"]
+    GW -.->|"관리자가 선택"| CLOUD["Claude / ChatGPT / Gemini"]
+    RUNBOOK --> EMB["Embedding Model (Ollama)"]
 ```
 
 ## 멀티클러스터 경계
@@ -68,7 +70,9 @@ kubeconfig 인증정보는 애플리케이션 DB에 복사하지 않고 지정�
 
 Alert Scanner는 클러스터의 Pod, Node, Workload와 Job 상태를 주기적으로 평가합니다. 새로운 이상 상태는 Alert로 저장하고, 같은 조건이 계속되면 기존 Alert의 마지막 감지 시각을 갱신합니다. 더 이상 감지되지 않으면 자동으로 해결 상태로 전환합니다.
 
-새 Alert는 유형에 따라 AI 자동분석을 시작할 수 있습니다.
+감지 규칙은 CrashLoop, OOMKilled, 컨테이너 시작 실패(이미지·설정 오류), 워크로드 정체, Job 실패, Node NotReady, 높은 자원 사용률입니다. 같은 노드·워크로드·규칙에서 나온 Alert는 화면과 AI 분석에서 하나의 묶음으로 다룹니다.
+
+새 Alert는 자동 분석 정책을 통과하면 AI 분석을 붙입니다.
 
 ```mermaid
 flowchart LR
@@ -77,9 +81,33 @@ flowchart LR
     DEDUP --> NEW{"New alert?"}
     NEW -->|"Yes"| SAVE["Create Alert"]
     NEW -->|"No"| TOUCH["Update last detected"]
-    SAVE --> AI["AI Auto Analysis"]
+    SAVE --> POLICY{"자동 분석 정책"}
+    POLICY -->|"허용"| AI["AI Auto Analysis"]
+    POLICY -->|"끔 / 하루 한도 초과"| SKIP["사유 기록, 사람이 '다시 분석' 가능"]
     RULE --> RESOLVE["Resolve disappeared alerts"]
 ```
+
+자동 분석 정책은 관리자가 정합니다. 자동 분석에 쓸 AI(지금 사용 중인 AI / 로컬 Ollama / 끔)와 상용 AI 자동 분석의 하루 건수 한도를 두고, 제외할 네임스페이스를 지정할 수 있습니다.
+
+## LLM Gateway
+
+분석·채팅·Agent 코드는 공급자를 모릅니다. 공통 메시지 형식(대화, 도구 호출, 도구 결과)으로 Gateway 를 호출하고, Gateway 가 지금 설정된 공급자의 어댑터로 보냅니다.
+
+```mermaid
+flowchart LR
+    CALLER["분석 / 채팅 / Agent"] --> GW["LLM Gateway"]
+    GW --> CFG{"호출 종류"}
+    CFG -->|"사람이 연 분석·채팅"| ACTIVE["사용 중인 공급자"]
+    CFG -->|"알림 자동 분석"| BG["자동 분석용 공급자"]
+    ACTIVE --> AD["공급자 어댑터<br/>Ollama · Anthropic · OpenAI 호환(OpenAI, Gemini)"]
+    BG --> AD
+    AD --> USAGE["토큰 사용량 기록<br/>날짜 · 공급자 · 모델 · 자동 여부"]
+```
+
+- 어댑터는 공급자별 도구 호출 형식, 구조화 출력(JSON 스키마), 스트리밍 차이를 공통 형식으로 맞춥니다.
+- API 키는 AES-GCM 으로 암호화해 DB 에 두고, 암호화 키는 서버 비밀 설정에서만 읽습니다.
+- 키 거절·모델 없음 같은 공급자 오류는 원문 대신 이해할 수 있는 메시지로 바꿔 보여 줍니다.
+- 런북 검색용 임베딩은 공급자와 상관없이 로컬 Ollama 를 씁니다.
 
 ## AI Agent 분석 루프
 

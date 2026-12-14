@@ -16,6 +16,7 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 4. Runbook 검색을 통한 환경별 운영 지식 결합
 5. 근거·원인 후보·권장 조치 제시
 6. 사람 승인 이후에만 제한된 복구 조치 실행
+7. 로컬 LLM(Ollama)과 상용 AI(Claude·ChatGPT·Gemini) 중 선택, 자동 분석 비용 상한 관리
 
 ## 공개 데모
 
@@ -23,18 +24,33 @@ Kubernetes 장애의 원인은 Pod 하나만 확인해서 찾기 어렵습니다
 
 데모는 실제 프로젝트의 화면 구성을 재현한 익명화된 운영 콘솔입니다.
 
-- 멀티클러스터 상태와 자원 사용률 대시보드
-- Kubernetes 상태를 질의하는 AI 장애분석 채팅
-- Warning Event 통합 조회
-- Pod 상세 화면의 도구 호출 AI Agent 분석
+- '지금 확인할 것' 중심 대시보드(활성 알림, 즐겨찾기, 클러스터별 사용률)
+- 클러스터 전환과 리소스별 화면(개요·노드·Pod·워크로드·네트워크·스토리지·Helm·CRD 등)
+- Pod 상세의 도구 호출 AI Agent 분석(조회 단계와 근거 표시)
+- 같은 원인의 알림 묶음, 알림별 자동 AI 분석, 묶음 단위 AI 분석
+- Kubernetes 상태를 질의하는 AI 장애분석 채팅(마크다운 답변)
+- AI 공급자 설정(Ollama·Claude·ChatGPT·Gemini)과 자동 분석 비용 관리
+- Metrics Server 가 없는 클러스터의 "메트릭 없음" 표시, 다크 모드
 
-사이드바와 오른쪽 아래 안내 버튼으로 화면을 전환할 수 있습니다. 데모에 표시되는 클러스터, Namespace, Pod, IP와 장애 데이터는 모두 가상 값입니다.
+사이드바와 오른쪽 아래 안내 버튼으로 화면을 전환할 수 있습니다. 서버 없이 동작하는 정적 페이지이며, 클러스터, Namespace, Pod, IP와 장애·분석 데이터는 모두 가상 값입니다.
 
-![익명화된 클러스터 대시보드](screenshots/dashboard.jpg)
+![대시보드](screenshots/dashboard.jpg)
 
-![멀티클러스터 관리](screenshots/cluster-management.jpg)
+![클러스터 개요](screenshots/cluster-overview.jpg)
 
 ![Pod AI 에이전트 분석](screenshots/pod-agent-analysis.jpg)
+
+![알림 묶음과 자동 AI 분석](screenshots/alerts.jpg)
+
+![알림 묶음 AI 분석](screenshots/alert-group-analysis.jpg)
+
+![AI 장애분석 채팅](screenshots/ai-chat.jpg)
+
+![AI 공급자 설정](screenshots/ai-settings.jpg)
+
+![자동 분석 비용 관리와 사용량](screenshots/ai-usage.jpg)
+
+![멀티클러스터 관리](screenshots/cluster-management.jpg)
 
 ## 아키텍처
 
@@ -58,7 +74,9 @@ flowchart LR
     REG --> KN["Cluster N"]
     TOOLS --> K1
     TOOLS --> K2
-    AGENT --> LLM["Local LLM"]
+    AGENT --> GW["LLM Gateway"]
+    GW --> LLM["Ollama (로컬)"]
+    GW -.->|"선택 시"| CLOUD["Claude / ChatGPT / Gemini"]
     API --> DB[("MariaDB")]
     HITL -->|"사람 승인 후"| REG
 ```
@@ -81,7 +99,13 @@ Agent 도구는 읽기 전용입니다. 복구가 필요하면 조치 제안만 
 
 ### 4. 재현 가능한 평가
 
-장애 YAML을 로컬 Kubernetes에 배포하고 동일한 시나리오를 반복 실행합니다. 상태 식별과 근본 원인 키워드를 별도로 채점해 Agent 변경 전후의 회귀를 비교합니다.
+장애 YAML을 로컬 Kubernetes에 배포하고 동일한 시나리오를 반복 실행합니다. 상태 식별, 근본 원인, 결론 문장을 따로 채점해 Agent 변경 전후의 회귀를 비교합니다. AI 공급자만 바꿔 같은 시나리오를 돌리면 정답률·지연·토큰·추정 비용을 한 표로 비교할 수 있습니다.
+
+### 5. 데이터 경계와 비용은 운영자가 고른다
+
+기본은 로컬 Ollama 이고, 관리자가 API 키를 등록하면 Claude·ChatGPT·Gemini 로 바꿀 수 있습니다. 한 번에 하나만 쓰며, 외부 서비스로 바꿀 때는 전송되는 데이터 범위를 확인받습니다. API 키는 암호화해 저장하고 다시 보여 주지 않습니다.
+
+사람이 누르지 않아도 알림마다 도는 자동 분석은 비용이 쌓이기 쉬워 따로 다룹니다. 자동 분석만 로컬 Ollama 로 돌리거나 끌 수 있고, 상용 AI 자동 분석에는 하루 건수 한도를 둡니다. 한도를 넘은 알림에는 사유를 남기고, 사람이 누른 "다시 분석"은 한도와 상관없이 실행합니다. 모든 호출의 토큰 수는 날짜·공급자·모델·자동 여부별로 기록합니다.
 
 자세한 판단과 트레이드오프는 [설계 결정](docs/design-decisions.md), 평가 방식은 [평가 문서](docs/evaluation.md)를 참고하세요.
 
@@ -93,21 +117,25 @@ Agent 도구는 읽기 전용입니다. 복구가 필요하면 조치 제안만 
 - ConfigMap, Secret
 - PVC, PV, StorageClass
 - Helm Release, CRD
-- 규칙 기반 이상 감지 및 Alert lifecycle
-- AI Chat, Pod 단위 분석, Alert 그룹 분석
-- Tool-calling Agent와 Runbook RAG
+- Helm 리비전 비교, CRD 스키마 필드 트리
+- 규칙 기반 이상 감지(CrashLoop, OOMKilled, 시작 실패, 워크로드 정체, Job 실패, Node NotReady 등) 및 Alert lifecycle
+- 같은 노드·워크로드·유형의 Alert 묶음과 묶음 단위 AI 분석(SSE 진행 표시)
+- 새 Alert 자동 AI 분석, 실패·건너뛴 분석의 재분석
+- AI Chat(마크다운 답변), Pod 단위 분석, Tool-calling Agent와 Runbook RAG
+- AI 공급자 선택(Ollama·Claude·ChatGPT·Gemini), 자동 분석 정책·하루 한도·토큰 사용량
 - 승인 기반 Pod 재시작 제안
+- 리소스 즐겨찾기, Metrics Server 미설치 클러스터의 "메트릭 없음" 표시
 - 역할 기반 권한과 민감정보 마스킹
 
 ## 기술 스택
 
 | 영역 | 기술 |
 |---|---|
-| Backend | Java 21, Spring Boot, Spring Security, JPA |
+| Backend | Java 25, Spring Boot 4, Spring Security, JPA, Flyway |
 | Kubernetes | Fabric8 Kubernetes Client |
-| Frontend | React, TypeScript, Vite, Ant Design |
+| Frontend | React 19, TypeScript, Vite, MUI |
 | State | TanStack Query, Zustand |
-| AI | Ollama, tool-calling Agent, embedding RAG |
+| AI | Ollama, Claude·OpenAI·Gemini API(공급자별 어댑터), tool-calling Agent, embedding RAG |
 | Database | MariaDB |
 | Deployment | Docker, Kubernetes, Kustomize |
 | Evaluation | Python 기반 장애 재현·반복 평가 |
@@ -124,14 +152,18 @@ YAML과 기대 분석 내용은 [`scenarios/`](scenarios/)에 있습니다.
 
 ## 평가 결과 해석
 
-최근 내부 회귀 평가에서는 Pending 계열 4개 시나리오를 각 5회 실행해 상태와 근본 원인 식별 `20/20`을 기록했습니다. 이 수치는 해당 시나리오와 키워드 기반 채점에서의 결과이며, 모든 Kubernetes 장애에 대한 일반화된 정확도를 의미하지 않습니다.
+최근 회귀 평가에서는 로컬 4B 모델(qwen3.5:4b)로 Agent 분석을 17개 시나리오 × 3회 실행해 `48/51`을 기록했습니다. 상태 식별은 51회 모두 맞았고, 틀린 3회는 모두 readiness probe 시나리오에서 결론에 실제 원인(probe 가 확인하는 파일 없음)을 쓰지 않은 경우입니다.
 
-로컬 4B 모델 기준 분석 시간은 사례에 따라 수십 초가 걸립니다. 결과 품질뿐 아니라 지연시간과 불필요한 도구 호출 여부도 함께 측정합니다.
+분석 1건은 평균 2.5회 LLM 을 호출하고 입력 약 7,200 / 출력 약 490 토큰을 썼으며, 평균 약 29초가 걸렸습니다. 이 토큰 수로 상용 AI 를 썼을 때의 비용을 미리 추정하고, 비교 평가는 예산 상한을 걸고 실행합니다.
+
+이 수치는 해당 시나리오와 키워드 기반 채점에서의 결과이며, 모든 Kubernetes 장애에 대한 일반화된 정확도를 의미하지 않습니다.
 
 ## 안전 설계
 
 - AI가 사용하는 진단 도구는 읽기 전용
-- Secret, YAML과 로그의 민감값 마스킹
+- Secret, YAML과 로그의 민감값 마스킹(AI 로 보내기 전에도 적용)
+- 상용 AI API 키는 AES-GCM 으로 암호화 저장, 화면에는 끝 4자리만 표시
+- 외부 AI 로 전환할 때 전송 데이터 범위 확인, 자동 분석 하루 한도
 - VIEWER / OPERATOR / ADMIN 역할 분리
 - 클러스터별 read-only guard
 - 조치 제안 만료 및 중복 승인 방지
@@ -156,7 +188,7 @@ YAML과 기대 분석 내용은 [`scenarios/`](scenarios/)에 있습니다.
 
 ## 현재 한계
 
-- Metrics API 중심이며 장기 시계열 분석은 별도 확장이 필요합니다.
+- Metrics API 중심이며 장기 시계열 분석은 별도 확장이 필요합니다. Metrics Server 가 없는 클러스터는 사용률을 보여 주지 않습니다.
 - 단일 노드 로컬 평가 환경에서는 실제 Node 장애 재현에 제약이 있습니다.
 - AI 조치 실행 범위는 제한적이며 완전 자율복구 시스템이 아닙니다.
 - 키워드 기반 자동 채점은 의미적 정확도를 완전히 평가하지 못합니다.
